@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Name That Carol (Spotify)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef4f0;--card:#fff;--ink:#0f2e1d;--mute:#4d6656;--red:#b3202a;--green:#1d6b3b;--gold:#d9a52b;--head:#9e1b25;--line:#cfdcd3;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c2418;--card:#133422;--ink:#eef3ea;--mute:#a5bfae;--red:#c42b36;--green:#278049;--gold:#f0c24f;--head:#f0c24f;--line:#25503a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c2418;--card:#133422;--ink:#eef3ea;--mute:#a5bfae;--red:#c42b36;--green:#278049;--gold:#f0c24f;--head:#f0c24f;--line:#25503a;color-scheme:dark}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px}
+h1{font-family:"Mountains of Christmas",Georgia,serif;font-size:2.6rem;line-height:1.05;margin:.35em 0 .1em;text-align:center;color:var(--head)}
+a{color:var(--green)}
+.stripe{height:10px;border-radius:5px;border:1px solid var(--line);background:repeating-linear-gradient(135deg,var(--red) 0 12px,var(--card) 12px 24px)}
+.sub{text-align:center;color:var(--mute);margin:.2em 0 1em}
+.hint{color:var(--mute);font-size:.9rem;margin:.7em 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stack>*+*{margin-top:12px}
+ol{padding-left:1.2em;margin:.6em 0}li{margin:.6em 0}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:14px 16px;background:var(--green);color:#fff;cursor:pointer;display:block;width:100%;text-align:center}
+button.red{background:var(--red)}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.left{text-align:left;font-weight:500}
+button:disabled{opacity:.45;cursor:default}
+button.big{font-size:1.2rem;padding:20px 16px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input[type=text],input[type=number],select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0;width:100%}
+.addrow{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:6px}
+.addrow button{width:auto;padding:10px 16px}
+.row{display:grid;grid-template-columns:1fr 72px 44px 44px;gap:6px;margin-bottom:8px;align-items:center}
+.row button{padding:10px 0}
+.row .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hdr{color:var(--mute);font-size:.85rem;margin:14px 0 6px}
+.chk{display:flex;gap:8px;align-items:center;margin-top:10px}
+.pills{display:flex;gap:6px}
+.pill{flex:1;text-align:center;padding:8px 0;border-radius:999px;border:1px solid var(--line);color:var(--mute);font-weight:600;font-size:.9rem}
+.pill.on{background:var(--green);border-color:var(--green);color:#fff}
+.pill.cur{background:var(--red);border-color:var(--red);color:#fff}
+#playBtn{position:relative;width:min(70vw,240px);aspect-ratio:1;margin:26px auto 14px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:1.15rem;color:#fff;background:radial-gradient(circle at 34% 28%,#ef6a73,var(--red) 52%,#6d0f18);box-shadow:inset 0 -10px 24px rgba(0,0,0,.28),0 0 0 6px var(--card),0 0 0 9px var(--gold)}
+#playBtn::before{content:"";position:absolute;top:-24px;left:50%;width:44px;height:22px;transform:translateX(-50%);border-radius:6px 6px 0 0;background:var(--gold);box-shadow:0 0 0 2px var(--card)}
+#playBtn .ic{font-size:3.4rem;line-height:1}
+.ans{text-align:center;font-family:"Mountains of Christmas",Georgia,serif;font-size:2.2rem;line-height:1.1;color:var(--head);margin:.2em 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div class="stripe"></div>
+<h1>Name That Carol</h1>
+<p class="sub">Guess the Christmas song from a tiny clip.</p>
+<p id="msg" class="sub" role="status"></p>
+
+<section id="connect" class="stack" hidden>
+  <div class="card">
+    <strong>One-time setup</strong> (about 5 minutes; needs Spotify Premium)
+    <ol>
+      <li>Open <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a>, log in, and create an app. Tick “Web API”.</li>
+      <li>Set its Redirect URI to exactly this address:<input id="redir" type="text" readonly></li>
+      <li>Save, open the app’s settings, and paste its Client ID here:<input id="cid" type="text" autocomplete="off" autocapitalize="off"></li>
+    </ol>
+    <p id="httpsWarn" class="hint" hidden>This page must be opened from an https:// address (not from a file on your phone) for Spotify sign-in to work.</p>
+  </div>
+  <button id="connectBtn" class="red big">Connect to Spotify</button>
+</section>
+
+<section id="setup" class="stack" hidden>
+  <div class="card">
+    <label for="q" class="hint" style="margin:0;display:block">Add a song: paste a Spotify link, or type the title and artist</label>
+    <div class="addrow"><input id="q" type="text" placeholder="Jingle Bell Rock Bobby Helms" autocomplete="off"><button id="addBtn">Add</button></div>
+    <div id="results" class="stack"></div>
+    <div id="cols" class="row hdr" hidden><span>Songs</span><span>Start at (sec)</span><span></span><span></span></div>
+    <div id="list"></div>
+    <label class="chk"><input type="checkbox" id="shuf" checked> Shuffle the order</label>
+  </div>
+  <div class="card">
+    <label for="dev" class="hint" style="margin:0;display:block">Play on</label>
+    <div class="addrow"><select id="dev"></select><button id="devBtn" class="ghost">Refresh</button></div>
+    <p id="devNote" class="hint"></p>
+  </div>
+  <button id="startBtn" class="red big" disabled>Start game</button>
+  <p class="hint">The ▶ button on a song plays 5 seconds so you can test it. Use Start at to skip a quiet intro.</p>
+  <button id="outBtn" class="ghost">Disconnect Spotify</button>
+</section>
+
+<section id="game" class="stack" hidden>
+  <div class="card">
+    <p id="count" class="sub"></p>
+    <div id="pills" class="pills"></div>
+  </div>
+  <button id="playBtn"></button>
+  <button id="hintBtn"></button>
+  <div id="answer" class="card" hidden><p id="ansText" class="ans"></p><p id="ansArt" class="sub"></p></div>
+  <button id="revealBtn" class="ghost">Reveal answer</button>
+  <button id="stopBtn" class="ghost">■ Pause</button>
+  <button id="nextBtn" class="red" hidden></button>
+  <button id="backBtn" class="ghost">Back to song list</button>
+</section>
+
+<section id="end" class="stack card" hidden>
+  <p class="ans">That’s the last song!</p>
+  <button id="againBtn" class="red">Play again</button>
+  <button id="editBtn" class="ghost">Edit song list</button>
+</section>
+</main>
+
+<script>
+const STAGES=[0.5,3,5,15];
+const $=id=>document.getElementById(id);
+const store={get:k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}},set:(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}}};
+const REDIR=location.origin+location.pathname;
+let songs=[],order=[],pos=0,stage=0,revealed=false,timer;
+try{songs=JSON.parse(store.get('ntc_songs')||'[]');}catch(e){songs=[];}
+
+function msg(t){$('msg').textContent=t;}
+function show(v){['connect','setup','game','end'].forEach(n=>{$(n).hidden=n!==v;});}
+function fail(e){
+  msg(e.status===404?'Spotify can’t find a device to play on. Open the Spotify app, play any song for a second, then tap Refresh next to “Play on”.'
+    :e.status===403?'Spotify refused that. Playback control needs Spotify Premium.'
+    :e.status===429?'Spotify says to slow down. Wait a few seconds and try again.'
+    :(e.message||'Something went wrong.'));
+}
+const go=async f=>{msg(''); try{await f();}catch(e){fail(e);}};
+
+/* ---- Spotify sign-in (PKCE, no secret needed) ---- */
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function connect(){
+  const cid=$('cid').value.trim();
+  if(!cid){msg('Paste your Client ID first.');return;}
+  store.set('ntc_cid',cid);
+  const v=b64(crypto.getRandomValues(new Uint8Array(48)));
+  store.set('ntc_v',v);
+  const ch=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({response_type:'code',client_id:cid,scope:'user-read-playback-state user-modify-playback-state',redirect_uri:REDIR,code_challenge_method:'S256',code_challenge:ch});
+}
+async function tokenReq(p){
+  const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:store.get('ntc_cid'),...p})});
+  const j=await r.json();
+  if(!r.ok||!j.access_token) throw new Error(j.error_description||j.error||'Sign-in failed.');
+  store.set('ntc_tok',j.access_token);
+  if(j.refresh_token) store.set('ntc_ref',j.refresh_token);
+  store.set('ntc_exp',String(Date.now()+j.expires_in*1000));
+  return j.access_token;
+}
+function logout(note){['tok','ref','exp'].forEach(k=>store.set('ntc_'+k,'')); show('connect'); msg(note||'');}
+async function getToken(){
+  if(Date.now()<+store.get('ntc_exp')-60000) return store.get('ntc_tok');
+  try{return await tokenReq({grant_type:'refresh_token',refresh_token:store.get('ntc_ref')});}
+  catch(e){logout('Please connect to Spotify again.'); throw e;}
+}
+async function api(method,path,body){
+  const t=await getToken();
+  const r=await fetch('https://api.spotify.com/v1'+path,{method,headers:Object.assign({Authorization:'Bearer '+t},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined});
+  const txt=await r.text(); let j={};
+  try{j=txt?JSON.parse(txt):{};}catch(e){}
+  if(!r.ok){const er=new Error((j.error&&j.error.message)||('Spotify error '+r.status)); er.status=r.status; throw er;}
+  return j;
+}
+
+/* ---- Devices and playback ---- */
+async function loadDevices(){
+  try{
+    const d=await api('GET','/me/player/devices'), sel=$('dev'), list=d.devices||[];
+    sel.textContent='';
+    list.forEach(x=>{const o=document.createElement('option'); o.value=x.id||''; o.textContent=x.name+' ('+x.type+')'+(x.is_active?' – active':''); if(x.is_active) o.selected=true; sel.append(o);});
+    $('devNote').textContent=list.length?'Tip: a Spotify Connect speaker avoids Bluetooth delay.':'No Spotify device found. Open the Spotify app, play any song for a second, then tap Refresh.';
+  }catch(e){fail(e);}
+}
+async function startPlay(s,secs){
+  clearTimeout(timer);
+  const id=$('dev').value;
+  await api('PUT','/me/player/play'+(id?'?device_id='+encodeURIComponent(id):''),{uris:[s.uri],position_ms:Math.round((s.start||0)*1000)});
+  if(secs) timer=setTimeout(()=>{api('PUT','/me/player/pause').catch(()=>{});},secs*1000);
+}
+function stopPlay(){clearTimeout(timer); return api('PUT','/me/player/pause').catch(()=>{});}
+
+/* ---- Song list ---- */
+function renderList(){
+  store.set('ntc_songs',JSON.stringify(songs));
+  const el=$('list'); el.textContent='';
+  songs.forEach((s,i)=>{
+    const r=document.createElement('div'); r.className='row';
+    const t=document.createElement('span'); t.className='t'; t.textContent=s.title+' by '+s.artist;
+    const o=document.createElement('input'); o.type='number'; o.min=0; o.step=0.5; o.value=s.start||0; o.setAttribute('aria-label','Start at, in seconds'); o.oninput=()=>{s.start=Math.max(0,parseFloat(o.value)||0); store.set('ntc_songs',JSON.stringify(songs));};
+    const p=document.createElement('button'); p.textContent='▶'; p.className='ghost'; p.setAttribute('aria-label','Test 5 seconds'); p.onclick=()=>go(()=>startPlay(s,5));
+    const x=document.createElement('button'); x.textContent='✕'; x.className='ghost'; x.setAttribute('aria-label','Remove song'); x.onclick=()=>{songs.splice(i,1); renderList();};
+    r.append(t,o,p,x); el.append(r);
+  });
+  $('cols').hidden=!songs.length;
+  $('startBtn').disabled=!songs.length;
+  $('startBtn').textContent=songs.length?'Start game ('+songs.length+(songs.length===1?' song)':' songs)'):'Start game';
+}
+function add(t){songs.push({uri:t.uri,title:t.name,artist:t.artists.map(a=>a.name).join(', '),start:0}); renderList();}
+async function addSong(){
+  const v=$('q').value.trim(); if(!v) return;
+  $('results').textContent=''; msg('Searching…');
+  const m=v.match(/track[\/:]([A-Za-z0-9]{22})/);
+  try{
+    if(m){add(await api('GET','/tracks/'+m[1])); $('q').value='';}
+    else{
+      const r=await api('GET','/search?type=track&limit=5&q='+encodeURIComponent(v));
+      const items=(r.tracks&&r.tracks.items)||[];
+      if(!items.length){msg('No matches. Try the song title and artist.'); return;}
+      items.forEach(t=>{
+        const b=document.createElement('button'); b.className='ghost left';
+        b.textContent=t.name+' by '+t.artists.map(a=>a.name).join(', ')+(t.album?' (album: '+t.album.name+')':'');
+        b.onclick=()=>{add(t); $('results').textContent=''; $('q').value='';};
+        $('results').append(b);
+      });
+    }
+    msg('');
+  }catch(e){fail(e);}
+}
+
+/* ---- Game ---- */
+const cur=()=>songs[order[pos]];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];}}
+function startGame(){
+  order=songs.map((_,i)=>i); if($('shuf').checked) shuffle(order);
+  pos=0; stage=0; revealed=false; msg(''); show('game'); ui();
+  try{if(navigator.wakeLock) navigator.wakeLock.request('screen').catch(()=>{});}catch(e){}
+}
+function ui(){
+  const last=pos>=order.length-1, maxed=stage>=STAGES.length-1;
+  $('count').textContent='Song '+(pos+1)+' of '+order.length;
+  $('pills').innerHTML=STAGES.map((s,i)=>'<span class="pill'+(i<stage?' on':'')+(i===stage&&!revealed?' cur':'')+'">'+s+'s</span>').join('');
+  $('playBtn').innerHTML='<span class="ic">▶</span><span>'+(revealed?'Play again':STAGES[stage]+'s clip')+'</span>';
+  $('hintBtn').hidden=revealed; $('hintBtn').disabled=maxed;
+  $('hintBtn').textContent=maxed?'No more hints':'Longer clip ('+STAGES[stage+1]+'s)';
+  $('revealBtn').hidden=revealed;
+  $('answer').hidden=!revealed;
+  if(revealed){$('ansText').textContent=cur().title; $('ansArt').textContent=cur().artist;}
+  $('nextBtn').hidden=!revealed;
+  $('nextBtn').textContent=last?'Finish game':'Next song';
+}
+$('connectBtn').onclick=connect;
+$('addBtn').onclick=addSong;
+$('q').onkeydown=e=>{if(e.key==='Enter') addSong();};
+$('devBtn').onclick=loadDevices;
+$('outBtn').onclick=()=>logout('');
+$('startBtn').onclick=startGame;
+$('playBtn').onclick=()=>go(()=>startPlay(cur(),revealed?0:STAGES[stage]));
+$('hintBtn').onclick=()=>{if(stage<STAGES.length-1){stage++; ui(); go(()=>startPlay(cur(),STAGES[stage]));}};
+$('revealBtn').onclick=()=>{revealed=true; ui(); go(()=>startPlay(cur(),0));};
+$('stopBtn').onclick=stopPlay;
+$('nextBtn').onclick=()=>{stopPlay(); pos++; if(pos>=order.length) show('end'); else{stage=0; revealed=false; ui();}};
+$('backBtn').onclick=()=>{stopPlay(); show('setup');};
+$('againBtn').onclick=startGame;
+$('editBtn').onclick=()=>show('setup');
+
+/* ---- Start-up ---- */
+(async()=>{
+  $('redir').value=REDIR; $('cid').value=store.get('ntc_cid');
+  $('httpsWarn').hidden=location.protocol==='https:'||location.hostname==='127.0.0.1';
+  const q=new URLSearchParams(location.search);
+  if(q.get('code')){
+    try{await tokenReq({grant_type:'authorization_code',code:q.get('code'),redirect_uri:REDIR,code_verifier:store.get('ntc_v')});}
+    catch(e){msg('Spotify sign-in failed: '+e.message);}
+    history.replaceState(null,'',REDIR);
+  }else if(q.get('error')){msg('Spotify sign-in was cancelled.'); history.replaceState(null,'',REDIR);}
+  renderList();
+  if(store.get('ntc_tok')){show('setup'); loadDevices();} else show('connect');
+})();
+</script>
+</body>
+</html>

@@ -108,7 +108,7 @@ input[type=text],input[type=number],select{font:inherit;color:var(--ink);backgro
 </main>
 
 <script>
-const STAGES=[0.2,0.5,3,5,15];
+const STAGES=[0.3,0.5,3,5,15];
 const $=id=>document.getElementById(id);
 const store={get:k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}},set:(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}}};
 const REDIR=location.origin+location.pathname;
@@ -123,7 +123,21 @@ function fail(e){
     :e.status===429?'Spotify says to slow down. Wait a few seconds and try again.'
     :(e.message||'Something went wrong.'));
 }
-const go=async f=>{msg(''); try{await f();}catch(e){fail(e);}};
+/* Faint steady hiss so a Bluetooth speaker stays awake between clips */
+let actx,ka;
+function keepAwake(){
+  try{
+    if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state!=='running') actx.resume();
+    if(ka) return;
+    const n=actx.sampleRate*2, buf=actx.createBuffer(1,n,actx.sampleRate), d=buf.getChannelData(0);
+    for(let i=0;i<n;i++) d[i]=Math.random()*2-1;
+    ka=actx.createBufferSource(); ka.buffer=buf; ka.loop=true;
+    const g=actx.createGain(); g.gain.value=0.002;
+    ka.connect(g); g.connect(actx.destination); ka.start();
+  }catch(e){}
+}
+const go=async f=>{keepAwake(); msg(''); try{await f();}catch(e){fail(e);}};
 
 /* ---- Spotify sign-in (PKCE, no secret needed) ---- */
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');

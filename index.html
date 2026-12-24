@@ -108,7 +108,7 @@ input[type=text],input[type=number],select{font:inherit;color:var(--ink);backgro
 </main>
 
 <script>
-const STAGES=[0.1,0.5,3,5,15];
+const STAGES=[0.2,0.5,3,5,15];
 const $=id=>document.getElementById(id);
 const store={get:k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}},set:(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}}};
 const REDIR=location.origin+location.pathname;
